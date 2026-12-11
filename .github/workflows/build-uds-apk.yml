@@ -1,0 +1,42 @@
+b
+name: Build UDS Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'UDS_Android_Project.zip'
+      - '.github/workflows/build-uds-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract Android project
+        run: |
+          unzip -o UDS_Android_Project.zip
+          chmod +x UDS_Android_Project/gradlew
+
+      - name: Build APK
+        working-directory: UDS_Android_Project
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UDS-Offline-APK
+          path: UDS_Android_Project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
